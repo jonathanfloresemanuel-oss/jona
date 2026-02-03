@@ -1,0 +1,30 @@
+/* Color celeste y estilo para el número grande */
+.numero-grande-animado {
+    font-size: 5rem;
+    font-weight: 800;
+    color: #00a8ff; /* Celeste brillante */
+    text-align: center;
+    transition: all 0.3s ease;
+    text-shadow: 0 4px 10px rgba(0, 168, 255, 0.2);
+}
+
+/* Efecto de "pulso" cuando el número cambia */
+.numero-grande-animado.cambio {
+    transform: scale(1.1);
+    color: #00d2ff;
+}
+
+/* Estilo del botón de actualización */
+.btn-refresh {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    opacity: 0.6;
+}
+
+.btn-refresh:hover {
+    transform: rotate(180deg);
+    opacity: 1;
+}

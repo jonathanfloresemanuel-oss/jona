@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Producción ⚡</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { 
+            --primary: #00a8ff; --bg: #f5f6fa; --card: #ffffff; 
+            --text: #2f3640; --danger: #e84118; --shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 15px; }
+        .card { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: var(--shadow); box-sizing: border-box; position: relative; }
+        .live-panel { display: flex; justify-content: space-between; align-items: center; background: var(--primary); padding: 15px 20px; border-radius: 18px; color: white; }
+        .total-box strong { font-size: 1.8rem; display: block; }
+        .progress-bg { background: #eee; height: 24px; border-radius: 12px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: 1s ease-in-out; }
+        
+        .faltante-card { text-align: center; border-bottom: 8px solid var(--primary); }
+        .numero-grande-celeste { 
+            font-size: 5rem; 
+            font-weight: 900; 
+            display: block; 
+            color: var(--primary); 
+            transition: transform 0.3s ease;
+        }
+        .pulso { transform: scale(1.1); }
+
+        .btn-update { background: none; border: none; cursor: pointer; font-size: 1.2rem; opacity: 0.5; transition: 0.3s; }
+        .btn-update:hover { opacity: 1; transform: rotate(180deg); }
+
+        .meta-input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        h3 { margin: 0 0 15px 0; font-size: 0.9rem; color: var(--primary); text-align: center; text-transform: uppercase; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.75rem; font-weight: bold; color: #7f8c8d; margin-bottom: 5px; }
+        select, input { width: 100%; padding: 12px; border: 2px solid #f0f0f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; }
+        button#btnEnviar { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        
+        .horarios-container { max-height: 200px; overflow-y: auto; }
+        .hora-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .badge { padding: 5px 10px; border-radius: 15px; font-size: 0.7rem; font-weight: bold; min-width: 70px; text-align: center; }
+        .ok { background: #e3fcef; color: #00b894; border: 1px solid #00b894; }
+        .lento { background: #fff5f5; color: #e84118; border: 1px solid #e84118; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="live-panel">
+            <div id="reloj" style="font-family: monospace; font-weight: bold; font-size: 1.4rem;">00:00:00</div>
+            <div class="total-box"><span>PROCESADOS</span><strong id="realHecho">0</strong></div>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; font-weight: bold;">
+                <span>OBJETIVO GLOBAL</span>
+                <span id="txtPorcentaje">0%</span>
+            </div>
+            <div class="progress-bg"><div id="barraMeta" class="progress-fill"></div></div>
+        </div>
+
+        <div class="card faltante-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: bold; opacity: 0.6; font-size: 0.8rem;">PAQUETES RESTANTES</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label style="margin:0; font-size: 0.7rem;">META:</label>
+                    <input type="number" id="inputMeta" class="meta-input" onchange="cambiarMeta(this.value)">
+                    <button class="btn-update" onclick="actualizarTodo()">🔄</button>
+                </div>
+            </div>
+            <big id="txtFaltante" class="numero-grande-celeste">--</big>
+        </div>
+
+        <div class="card">
+            <h3>📦 REGISTRAR PRODUCCIÓN</h3>
+            <form id="kpiForm">
+                <div class="form-group">
+                    <label>Operario</label>
+                    <select id="operario" required>
+                        <option value="" disabled selected>-- Seleccionar --</option>
+                        <option>Leiva</option>
+                        <option>Eze</option>
+                        <option>Gonza</option>
+                        <option>Martin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Categoría (Dificultad)</label>
+                    <select id="dificultad" required>
+                        <option value="" disabled selected>-- Seleccionar --</option>
+                        <option value="Fácil">Fácil</option>
+                        <option value="Intermedio">Intermedio</option>
+                        <option value="Avanzado">Avanzado</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad de Paquetes</label>
+                    <input type="number" id="paquetes" required placeholder="Ej: 10">
+                </div>
+                <button type="submit" id="btnEnviar">ENVIAR PRODUCCIÓN 🚀</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>📊 RANKING HOY (PUNTOS)</h3>
+            <canvas id="myChart"></canvas>
+        </div>
+
+        <div class="card">
+            <h3>⏱️ CONTROL HORARIO</h3>
+            <div id="listaHorarios" class="horarios-container">
+                <p style="text-align:center; opacity:0.5;">Sincronizando...</p>
+            </div>
+        </div>
+    </div>
+    <script src="scrip.js"></script>
+</body>
+</html>
